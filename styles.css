@@ -1,0 +1,38 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  padding: 0px;
+  margin: 0px;
+}
+
+/* Wrapper children positioning */
+.wrapper {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 9fr;
+  grid-template-rows: 1fr;
+}
+
+.rooms {
+  background-color: red;
+}
+
+/* Positioning of children inside main chat container */
+.main-container {
+  background: green;
+  display: grid;
+  grid-template-rows: 10fr 1fr;
+}
+
+/* Send message css selectors */
+.message-send-container {
+  display: grid;
+  grid-template-columns: 10fr 1fr;
+  grid-template-rows: 1fr;
+  background: blue;
+}
+
+.message-content {
+  
+}
