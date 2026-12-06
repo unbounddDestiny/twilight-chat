@@ -1,38 +1,129 @@
+:root {
+  /* Sidebar */
+  --sidebar-bg: #120F24;
+  --sidebar-border: #2B244D;
+  --sidebar-dark: #0B0818;
+  
+  /* Main container */
+  --main-bg: #18142E;
+  --main-border: #322A59;
+  --main-dark: #100C21;
+  
+  /* Send container */
+  --send-parent-bg: #141028;
+  --send-wrapper-bg: #211B3D;
+  --send-border: #3B3169;
+  --send-dark: #0D0A1B;
+  
+  /* Text and stuff */
+  --text-primary: #EDE9FE;
+  --text-muted: #A599C7;
+  --accent-icon: #C4B5FD;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  padding: 0px;
-  margin: 0px;
+  padding: 0;
+  margin: 0;
 }
 
-/* Wrapper children positioning */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  color: #F3EEFF;
+  background: var(--sidebar-bg);
+}
+
+svg {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .wrapper {
-  height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template-columns: 1fr 9fr;
-  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9fr);
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .rooms {
-  background-color: red;
+  background-color: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  overflow-y: scroll;
 }
 
-/* Positioning of children inside main chat container */
+.disclaimer {
+  transform: rotate(-90deg);
+  font-size: 2rem;
+  white-space: nowrap;
+}
+
 .main-container {
-  background: green;
+  background: var(--main-bg);
   display: grid;
-  grid-template-rows: 10fr 1fr;
+  grid-template-rows: minmax(0, 10fr) minmax(0, 1fr);
 }
 
-/* Send message css selectors */
+/* Message send */
 .message-send-container {
-  display: grid;
-  grid-template-columns: 10fr 1fr;
-  grid-template-rows: 1fr;
-  background: blue;
+  padding: 10px;
+  background: var(--send-parent-bg);
 }
 
 .message-content {
+  background: transparent;
+  border: none;
+  padding: 10px;
+  font-size: 1rem;
+  color: #F3EEFF;
+  caret-color: #C4B5FD;
+}
+
+.message-content::placeholder,
+.message-content::-ms-input-placeholder {
+  color: #8E82B8;
+  opacity: 1;
+}
+
+.inner-wrapper {
+  display: grid;
+  height: 100%;
+  grid-template-columns: minmax(0, 20fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--send-wrapper-bg);
+  border-top: 2px solid var(--send-border);
   
+  border-radius: 25px;
+  overflow: hidden;
+}
+
+.send-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.send-button button {
+  width: 75%;
+  height: 75%;
+  background: transparent;
+  border: none;
+}
+
+.send-button button svg {
+  fill: #F5F3FF;
+  filter: drop-shadow(-1px -1px #7C3AED);
 }
