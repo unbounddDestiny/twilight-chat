@@ -1,24 +1,24 @@
 :root {
   /* Sidebar */
-  --sidebar-bg: #120F24;
-  --sidebar-border: #2B244D;
-  --sidebar-dark: #0B0818;
+  --sidebar-bg: #0E1126;
+  --sidebar-border: #222952;
+  --sidebar-dark: #07091A;
   
   /* Main container */
-  --main-bg: #18142E;
-  --main-border: #322A59;
-  --main-dark: #100C21;
+  --main-bg: #131730;
+  --main-border: #28305E;
+  --main-dark: #0B0E24;
   
   /* Send container */
-  --send-parent-bg: #141028;
-  --send-wrapper-bg: #211B3D;
-  --send-border: #3B3169;
-  --send-dark: #0D0A1B;
+  --send-parent-bg: #12173B;
+  --send-wrapper-bg: #1B2245;
+  --send-border: #313D73;
+  --send-dark: #090C1F;
   
   /* Text and stuff */
-  --text-primary: #EDE9FE;
-  --text-muted: #A599C7;
-  --accent-icon: #C4B5FD;
+  --text-primary: #E8ECFF;
+  --text-muted: #96A1CC;
+  --accent-icon: #B4C0FF;
 }
 
 *,
@@ -126,4 +126,28 @@ button {
 .send-button button svg {
   fill: #F5F3FF;
   filter: drop-shadow(-1px -1px #7C3AED);
+}
+
+/* Username input */
+.username-div {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  aspect-ratio: 1/1;
+  transform: translate(-50%, -50%);
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 25px;
+}
+
+.username-text {
+  font-size: 2rem;
+  color: var(--text-primary);
+}
+
+.username-input {
+  background: var(--send-wrapper-bg);
+  border: 2px solid var(--send-border);
 }
