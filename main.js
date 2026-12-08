@@ -42,10 +42,7 @@ function captureUsername() {
         uid: auth.currentUser.uid
       });
       document.querySelector(".wrapper").inert = false;
-      const readData = await getDoc(userDoc);
-      if (readData.data()) {
-        usernameDiv.remove();
-      }
+      usernameDiv.remove();
     };
   });
 };
