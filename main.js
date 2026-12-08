@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, setDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, setDoc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -22,52 +22,59 @@ const analytics = getAnalytics(app);
 const db = getFirestore(app);
 
 
-
-
-function captureUsername() {
-  document.querySelector(".continue-button").addEventListener("touchend", function(e) {
-    const usernameInput = document.querySelector(".username-input");
-    const usernamePreference = usernameInput.value;
-    if (usernamePreference.length > 0) {
-      const userDoc = doc(db, "users", auth.currentUser.uid)
-      setDoc(userDoc, {
-        username: usernamePreference,
-        userId: auth.currentUser.uid
-      })
-        .then(() => {
-          document.querySelector(".wrapper").inert = false;
-          document.querySelector(".username-div").remove();
-        });
-    };
-  });
-}
-
 function enableInputSend() {
-  document.querySelector(".inner-send-button").addEventListener("touchend", function(e) {
+  document.querySelector(".inner-send-button").addEventListener("click", function(e) {
     const textElement = document.querySelector(".message-content");
     const textToSend = textElement.value;
     textElement.value = "";
   });
 };
 
-async function anonSignin(username) {
-  document.body.inert = true;
-  try {
-    await signInAnonymously(auth)
-  } catch(error) {
-    if (error.code === "auth/admin-restricted-operation") {
-      console.error("Firebase: Sign-in disabled")
-    };
-  };
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      document.body.inert = false;
-      captureUsername();
+function captureUsername() {
+  const usernameDiv = document.querySelector(".username-div");
+  usernameDiv.style.display = "flex";
+  document.querySelector(".continue-button").addEventListener("click", async () => {
+    const usernameInput = document.querySelector(".username-input").value;
+    if (usernameInput.length > 0) {
+      const userDoc = doc(db, "users", auth.currentUser.uid);
+      await setDoc(userDoc, {
+        username: usernameInput,
+        uid: auth.currentUser.uid
+      });
+      document.querySelector(".wrapper").inert = false;
+      const readData = await getDoc(userDoc);
+      if (readData.data()) {
+        usernameDiv.remove();
+      }
     };
   });
 };
+
+function checkIfSignedIn() {
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const userDbData = await getDoc(doc(db, "users", auth.currentUser.uid));
+      if (userDbData.data()) {
+        document.querySelector(".wrapper").inert = false;
+      } else {
+        captureUsername();
+      };
+    } else {
+      try {
+        await signInAnonymously(auth);
+      } catch(firebaseError) {
+        if (firebaseError.code === "auth/admin-restricted-operation") {
+          console.error("Firebase: Sign-in Disabled")
+        } else {
+          console.error("Unknown error")
+        };
+      };
+    };
+  });
+};
+
 function init() {
-  anonSignin();
+  checkIfSignedIn();
   enableInputSend();
 };
 init();
