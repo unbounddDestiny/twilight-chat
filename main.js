@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, setDoc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, addDoc, collection, serverTimestamp, setDoc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -23,10 +23,19 @@ const db = getFirestore(app);
 
 
 function enableInputSend() {
-  document.querySelector(".inner-send-button").addEventListener("click", function(e) {
+  document.querySelector(".inner-send-button").addEventListener("click", async function(e) {
     const textElement = document.querySelector(".message-content");
     const textToSend = textElement.value;
-    textElement.value = "";
+    if (textToSend, length > 0) {
+      const timeSent = new Date().getTime()
+      const chatRef = collection(db, "chatroom")
+      await addDoc(chatRef, {
+        uid: auth.currentUser.uid,
+        text: textToSend,
+        timestamp: serverTimestamp()
+      });
+      textElement.value = "";
+    };
   });
 };
 
@@ -39,7 +48,6 @@ function captureUsername() {
       const userDoc = doc(db, "users", auth.currentUser.uid);
       await setDoc(userDoc, {
         username: usernameInput,
-        uid: auth.currentUser.uid
       });
       document.querySelector(".wrapper").inert = false;
       usernameDiv.remove();
@@ -53,13 +61,13 @@ function checkIfSignedIn() {
       const userDbData = await getDoc(doc(db, "users", auth.currentUser.uid));
       if (userDbData.data()) {
         document.querySelector(".wrapper").inert = false;
-      } else {
+      } else if (auth.currentUser.uid) {
         captureUsername();
       };
     } else {
       try {
         await signInAnonymously(auth);
-      } catch(firebaseError) {
+      } catch (firebaseError) {
         if (firebaseError.code === "auth/admin-restricted-operation") {
           console.error("Firebase: Sign-in Disabled")
         } else {
