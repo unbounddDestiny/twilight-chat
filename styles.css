@@ -155,8 +155,8 @@ button {
   fill: var(--text-primary);
 }
 
-/* Professional Username Modal */
 .username-div {
+  display: none;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -166,7 +166,6 @@ button {
   border: 1px solid #262D4D;
   border-radius: 6px;
   padding: 28px 24px;
-  display: flex;
   flex-direction: column;
   align-items: stretch;
 }
