@@ -227,3 +227,18 @@ button {
 .continue-button:active {
   background: #1D233D;
 }
+
+.chat-history {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.message-div {
+  background: var(--accent-primary);
+  max-width: 20%;
+  display: inline-block;
+  border-radius: 10px;
+  padding: 5px;
+}
