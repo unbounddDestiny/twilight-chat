@@ -22,7 +22,7 @@ const analytics = getAnalytics(app);
 const db = getFirestore(app);
 
 function enableInputSend() {
-  document.querySelector(".inner-send-button").addEventListener("click", async function(e) {
+  async function handleInput() {
     const textElement = document.querySelector(".message-content");
     const textToSend = textElement.value;
     if (textToSend.length > 0) {
@@ -38,6 +38,12 @@ function enableInputSend() {
         timestamp: serverTimestamp()
       });
     };
+  }
+  document.querySelector(".inner-send-button").addEventListener("click", handleInput);
+  document.querySelector(".message-content").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      handleInput();
+    }
   });
 };
 
@@ -66,6 +72,7 @@ function dataSnapshot() {
             
             messageDiv.appendChild(messageTag);
             chatHistory.appendChild(messageDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
           };
         };
       });
