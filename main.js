@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { doc, addDoc, collection, orderBy, serverTimestamp, onSnapshot, query, setDoc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, addDoc, Timestamp, where, collection, orderBy, serverTimestamp, onSnapshot, query, setDoc, getDoc, getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -31,11 +31,13 @@ function enableInputSend() {
       textElement.value = "";
       const userDoc = await getDoc(doc(db, "users", auth.currentUser.uid))
       const username = userDoc.data().username
+      const ttlMs = 1000 * 60 * 60 * 6;
+      const expiresAt = Timestamp.fromMillis(Date.now() + ttlMs);
       await addDoc(chatRef, {
         uid: auth.currentUser.uid,
         username: username,
         text: textToSend,
-        timestamp: serverTimestamp()
+        expiresAt
       });
     };
   }
@@ -49,7 +51,11 @@ function enableInputSend() {
 
 function dataSnapshot() {
   const chatRef = collection(db, "chatroom")
-  const q = query(chatRef, orderBy("timestamp"))
+  const q = query(
+    collection(db, "chatroom"),
+    where("expiresAt", ">", Timestamp.now()),
+    orderBy("expiresAt", "asc")
+  );
   const chatHistory = document.querySelector(".chat-history");
   onSnapshot(q, (snapshot) => {
     if (!snapshot.metadata.hasPendingWrites) {
