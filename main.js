@@ -54,6 +54,9 @@ function dataSnapshot() {
   onSnapshot(q, async (snapshot) => {
     console.log(snapshot);
     if (!snapshot.metadata.hasPendingWrites) {
+      if (document.querySelector(".loading-text")) {
+        document.querySelector(".loading-text").remove();
+      }
       snapshot.docChanges().forEach((change) => {
         if (change.type === "added" || change.type === "modified") {
           const data = change.doc.data();
@@ -66,10 +69,6 @@ function dataSnapshot() {
             const messageTag = document.createElement("p");
             messageTag.classList.add("message-div");
             messageTag.textContent = `${uidText}: ${messageText}`;
-            
-            if (document.querySelector(".loading-text")) {
-              document.querySelector(".loading-text").remove();
-            }
             
             messageDiv.appendChild(messageTag);
             chatHistory.appendChild(messageDiv);
