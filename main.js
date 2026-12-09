@@ -21,7 +21,6 @@ const auth = getAuth(app);
 const analytics = getAnalytics(app);
 const db = getFirestore(app);
 
-
 function enableInputSend() {
   document.querySelector(".inner-send-button").addEventListener("click", async function(e) {
     const textElement = document.querySelector(".message-content");
@@ -29,15 +28,46 @@ function enableInputSend() {
     if (textToSend.length > 0) {
       const timeSent = new Date().getTime()
       const chatRef = collection(db, "chatroom")
+      textElement.value = "";
+      const userDoc = await getDoc(doc(db, "users", auth.currentUser.uid))
+      const username = userDoc.data().username
       await addDoc(chatRef, {
         uid: auth.currentUser.uid,
+        username: username,
         text: textToSend,
         timestamp: serverTimestamp()
       });
-      textElement.value = "";
     };
   });
 };
+
+function dataSnapshot() {
+  const chatRef = collection(db, "chatroom")
+  const q = query(chatRef, orderBy("timestamp"))
+  const chatHistory = document.querySelector(".chat-history");
+  onSnapshot(q, (snapshot) => {
+    if (!snapshot.metadata.hasPendingWrites) {
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === "added" || change.type === "modified") {
+          const data = change.doc.data();
+          const messageText = data.text;
+          const uidText = data.username;
+          if (uidText && messageText) {
+            const messageDiv = document.createElement("div");
+            messageDiv.classList.add("message-wrapper");
+            
+            const messageTag = document.createElement("p");
+            messageTag.classList.add("message-div");
+            messageTag.textContent = `${uidText}: ${messageText}`;
+            
+            messageDiv.appendChild(messageTag);
+            chatHistory.appendChild(messageDiv);
+          }
+        }
+      });
+    };
+  });
+}
 
 function captureUsername() {
   const usernameDiv = document.querySelector(".username-div");
@@ -48,9 +78,11 @@ function captureUsername() {
       const userDoc = doc(db, "users", auth.currentUser.uid);
       await setDoc(userDoc, {
         username: usernameInput,
+        uid: auth.currentUser.uid
       });
       document.querySelector(".wrapper").inert = false;
       usernameDiv.remove();
+      dataSnapshot();
     };
   });
 };
@@ -61,6 +93,7 @@ function checkIfSignedIn() {
       const userDbData = await getDoc(doc(db, "users", auth.currentUser.uid));
       if (userDbData.data()) {
         document.querySelector(".wrapper").inert = false;
+        dataSnapshot();
       } else if (auth.currentUser.uid) {
         captureUsername();
       };
@@ -81,18 +114,5 @@ function checkIfSignedIn() {
 function init() {
   checkIfSignedIn();
   enableInputSend();
-  const chatRef = collection(db, "chatroom")
-  const q = query(chatRef, orderBy("timestamp"))
-  onSnapshot(q, (snapshot) => {
-    const messages = [];
-    console.log(snapshot)
-    snapshot.forEach((doc) => {
-      // doc.data() extracts the actual information from the cloud document
-      console.log(doc.metadata.hasPendingWrites)
-      messages.push({ id: doc.id, ...doc.data() });
-    });
-    
-    console.log("Current messages: ", messages);
-  });
 };
 init();
