@@ -60,10 +60,14 @@ function dataSnapshot() {
             messageTag.classList.add("message-div");
             messageTag.textContent = `${uidText}: ${messageText}`;
             
+            if (document.querySelector(".loading-text")) {
+              document.querySelector(".loading-text").remove();
+            }
+            
             messageDiv.appendChild(messageTag);
             chatHistory.appendChild(messageDiv);
-          }
-        }
+          };
+        };
       });
     };
   });
