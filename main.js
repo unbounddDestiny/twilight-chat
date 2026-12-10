@@ -51,40 +51,53 @@ function enableInputSend() {
 
 function rerender() {
   const messages = JSON.parse(localStorage.getItem("messagesCache"));
+  console.log(messages)
+  const chatHistory = document.querySelector(".chat-history");
+  if (document.querySelector(".loading-text")) {
+    document.querySelector(".loading-text").remove();
+  }
+  chatHistory.replaceChildren()
   for (let key in messages) {
-    console.log(messages[key])
+    const data = messages[key]
+    const messageText = data.message;
+    const uidText = data.username;
+    if (uidText && messageText) {
+      const messageDiv = document.createElement("div");
+      messageDiv.classList.add("message-wrapper");
+      
+      const messageTag = document.createElement("p");
+      messageTag.classList.add("message-div");
+      messageTag.textContent = `${uidText}: ${messageText}`;
+      
+      messageDiv.appendChild(messageTag);
+      chatHistory.appendChild(messageDiv);
+    }
   };
+  chatHistory.scrollTop = chatHistory.scrollHeight;
 }
 
 function dataSnapshot() {
   const chatRef = collection(db, "chatroom")
   const q = query(chatRef, orderBy("timestamp"));
-  const chatHistory = document.querySelector(".chat-history");
   onSnapshot(q, async (snapshot) => {
     if (!snapshot.metadata.hasPendingWrites) {
-      if (document.querySelector(".loading-text")) {
-        document.querySelector(".loading-text").remove();
-      }
       let count = 0;
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === "added" || change.type === "modified") {
-          const data = change.doc.data();
-          const messageText = data.text;
-          const uidText = data.username;
-          if (uidText && messageText) {
-            messagesMap.set(count, {
-              username: uidText,
-              message: messageText
-            });
-            count++
-          };
+      for (let key in snapshot.docs) {
+        const data = snapshot.docs[key].data()
+        const messageText = data.text;
+        const uidText = data.username;
+        if (uidText && messageText) {
+          messagesMap.set(count, {
+            username: uidText,
+            message: messageText
+          });
+          count++
         };
-      });
+      }
     };
     const mapObject = Object.fromEntries(messagesMap);
     localStorage.setItem("messagesCache", JSON.stringify(mapObject));
     rerender();
-    chatHistory.scrollTop = chatHistory.scrollHeight;
   });
 }
 
@@ -96,6 +109,7 @@ function captureUsername() {
     // Check if input is valid
     if (usernameInput.length > 0 && !usernameInput.includes(" ")) {
       const userDoc = doc(db, "users", auth.currentUser.uid);
+      localStorage.setItem("username", usernameInput);
       await setDoc(userDoc, {
         username: usernameInput,
         uid: auth.currentUser.uid
@@ -148,6 +162,11 @@ function checkIfSignedIn() {
 };
 
 function init() {
-  checkIfSignedIn();
+  if (!navigator.onLine) {
+    rerender();
+    document.querySelector(".wrapper").inert = false;
+  } else {
+    checkIfSignedIn();
+  }
 };
 init();
