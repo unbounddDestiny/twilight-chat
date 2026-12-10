@@ -21,6 +21,8 @@ const auth = getAuth(app);
 const analytics = getAnalytics(app);
 const db = getFirestore(app);
 
+const messages = new Map()
+
 function enableInputSend() {
   async function handleInput() {
     const textElement = document.querySelector(".message-content");
@@ -85,7 +87,8 @@ function captureUsername() {
   usernameDiv.style.display = "flex";
   document.querySelector(".continue-button").addEventListener("click", async () => {
     const usernameInput = document.querySelector(".username-input").value;
-    if (usernameInput.length > 0) {
+    // Check if input is valid
+    if (usernameInput.length > 0 && !usernameInput.includes(" ")) {
       const userDoc = doc(db, "users", auth.currentUser.uid);
       await setDoc(userDoc, {
         username: usernameInput,
@@ -93,18 +96,32 @@ function captureUsername() {
       });
       document.querySelector(".wrapper").inert = false;
       usernameDiv.remove();
+      // Enable syncing and input
       dataSnapshot();
-    };
+      enableInputSend();
+    } else {
+      const warning = document.createElement("p");
+      warning.style.color = "red";
+      warning.classList.add("warning")
+      warning.textContent = "Invalid input (no spaces and at least one character)"
+      if (!document.querySelector(".warning")) {
+        document.querySelector(".username-text").insertAdjacentElement("beforebegin", warning)
+      }
+    }
   });
 };
 
 function checkIfSignedIn() {
   onAuthStateChanged(auth, async (user) => {
+    // If signed in
     if (user) {
       const userDbData = await getDoc(doc(db, "users", auth.currentUser.uid));
+      // If they are saved to db
       if (userDbData.data()) {
         document.querySelector(".wrapper").inert = false;
+        // Enable syncing and input
         dataSnapshot();
+        enableInputSend();
       } else if (auth.currentUser.uid) {
         captureUsername();
       };
@@ -124,6 +141,5 @@ function checkIfSignedIn() {
 
 function init() {
   checkIfSignedIn();
-  enableInputSend();
 };
 init();
