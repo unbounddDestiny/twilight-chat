@@ -21,7 +21,7 @@ const auth = getAuth(app);
 const analytics = getAnalytics(app);
 const db = getFirestore(app);
 
-const messages = new Map()
+const messagesMap = new Map()
 
 function enableInputSend() {
   async function handleInput() {
@@ -49,36 +49,42 @@ function enableInputSend() {
   });
 };
 
+function rerender() {
+  const messages = JSON.parse(localStorage.getItem("messagesCache"));
+  for (let key in messages) {
+    console.log(messages[key])
+  };
+}
+
 function dataSnapshot() {
   const chatRef = collection(db, "chatroom")
   const q = query(chatRef, orderBy("timestamp"));
   const chatHistory = document.querySelector(".chat-history");
   onSnapshot(q, async (snapshot) => {
-    console.log(snapshot);
     if (!snapshot.metadata.hasPendingWrites) {
       if (document.querySelector(".loading-text")) {
         document.querySelector(".loading-text").remove();
       }
+      let count = 0;
       snapshot.docChanges().forEach((change) => {
         if (change.type === "added" || change.type === "modified") {
           const data = change.doc.data();
           const messageText = data.text;
           const uidText = data.username;
           if (uidText && messageText) {
-            const messageDiv = document.createElement("div");
-            messageDiv.classList.add("message-wrapper");
-            
-            const messageTag = document.createElement("p");
-            messageTag.classList.add("message-div");
-            messageTag.textContent = `${uidText}: ${messageText}`;
-            
-            messageDiv.appendChild(messageTag);
-            chatHistory.appendChild(messageDiv);
-            chatHistory.scrollTop = chatHistory.scrollHeight;
+            messagesMap.set(count, {
+              username: uidText,
+              message: messageText
+            });
+            count++
           };
         };
       });
     };
+    const mapObject = Object.fromEntries(messagesMap);
+    localStorage.setItem("messagesCache", JSON.stringify(mapObject));
+    rerender();
+    chatHistory.scrollTop = chatHistory.scrollHeight;
   });
 }
 
@@ -104,6 +110,8 @@ function captureUsername() {
       warning.style.color = "red";
       warning.classList.add("warning")
       warning.textContent = "Invalid input (no spaces and at least one character)"
+      warning.style.fontSize = "0.75rem"
+      warning.marginBottom = "10px"
       if (!document.querySelector(".warning")) {
         document.querySelector(".username-text").insertAdjacentElement("beforebegin", warning)
       }
