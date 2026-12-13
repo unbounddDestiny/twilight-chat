@@ -161,12 +161,19 @@ function checkIfSignedIn() {
   });
 };
 
-function init() {
+function networkCheck() {
   if (!navigator.onLine) {
     rerender();
     document.querySelector(".wrapper").inert = false;
   } else {
     checkIfSignedIn();
-  }
+  };
+}
+
+function init() {
+  networkCheck()
+  window.setInterval(() => {
+    networkCheck()
+  }, 1000)
 };
 init();
